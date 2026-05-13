@@ -1,0 +1,169 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { CallAction, LightCallState } from "../types/call";
+
+
+
+const DEFAULT_STATE: LightCallState = {
+  status: "READY",
+  customerName: "",
+  customerNumber: "",
+  duration: 0,
+  isMuted: false,
+  isOnHold: false,
+  conferenceName: null,
+  callSid: null,
+  missedCount: 0,
+  messageCount: 0,
+  contactInfo: null,
+  incoming: null,
+  agentList: [],
+  contacts: [],
+};
+
+function stableSerialize(value: unknown) {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return "";
+  }
+}
+
+export function useCallIPCBridge(
+  state: Partial<LightCallState>,
+  handlers: {
+    onAccept?: () => void;
+    onReject?: () => void;
+    onMute?: () => void;
+    onHold?: () => void;
+    onHangup?: () => void;
+    onTransfer?: (payload?: unknown) => void;
+    onFetchContactInfo?: (payload?: { number: string }) => void;
+  }
+) {
+  const throttleRef = useRef<number | null>(null);
+  const lastSerializedRef = useRef("");
+
+  useEffect(() => {
+    if (!window.electronAPI) return;
+
+    const payload: LightCallState = {
+      ...DEFAULT_STATE,
+      ...state,
+    };
+
+    const serialized = stableSerialize(payload);
+    if (serialized === lastSerializedRef.current) return;
+    lastSerializedRef.current = serialized;
+
+    if (throttleRef.current) {
+      window.clearTimeout(throttleRef.current);
+    }
+
+    throttleRef.current = window.setTimeout(() => {
+      window.electronAPI?.replaceCallState(payload);
+    }, 100);
+
+    return () => {
+      if (throttleRef.current) {
+        window.clearTimeout(throttleRef.current);
+      }
+    };
+  }, [state]);
+
+  useEffect(() => {
+    if (!window.electronAPI) return;
+
+    const unsubscribe = window.electronAPI.onCallAction((action: CallAction) => {
+      switch (action.type) {
+        case "ACCEPT":
+          handlers.onAccept?.();
+          break;
+        case "REJECT":
+          handlers.onReject?.();
+          break;
+        case "MUTE":
+          handlers.onMute?.();
+          break;
+        case "HOLD":
+          handlers.onHold?.();
+          break;
+        case "HANGUP":
+          handlers.onHangup?.();
+          break;
+        case "TRANSFER":
+          handlers.onTransfer?.(action.payload);
+          break;
+        case "FETCH_CONTACT_INFO":
+          handlers.onFetchContactInfo?.(action.payload);
+          break;
+        default:
+          break;
+      }
+    });
+
+    return () => {
+      unsubscribe?.();
+    };
+  }, [
+    handlers.onAccept,
+    handlers.onReject,
+    handlers.onMute,
+    handlers.onHold,
+    handlers.onHangup,
+    handlers.onTransfer,
+    handlers.onFetchContactInfo,
+  ]);
+
+  const openCallWindow = useCallback(() => {
+    window.electronAPI?.openCallWindow();
+  }, []);
+
+  const closeCallWindow = useCallback(() => {
+    window.electronAPI?.closeCallWindow();
+  }, []);
+
+  return {
+    openCallWindow,
+    closeCallWindow,
+  };
+}
+
+export function useCallIPCState() {
+  const [state, setState] = useState<LightCallState>(DEFAULT_STATE);
+
+  useEffect(() => {
+    if (!window.electronAPI) return;
+
+    const unsubscribe = window.electronAPI.onCallState((nextState) => {
+      setState(nextState || DEFAULT_STATE);
+    });
+
+    window.electronAPI.requestInitialCallState();
+
+    return () => {
+      unsubscribe?.();
+    };
+  }, []);
+
+  const sendAction = useCallback((action: CallAction) => {
+    window.electronAPI?.sendCallAction(action);
+  }, []);
+
+  const minimizeWindow = useCallback(() => {
+    window.electronAPI?.minimizeCallWindow();
+  }, []);
+
+  const closeWindow = useCallback(() => {
+    window.electronAPI?.closeCallWindowFrame();
+  }, []);
+
+  return useMemo(
+    () => ({
+      state,
+      sendAction,
+      minimizeWindow,
+      closeWindow,
+    }),
+    [state, sendAction, minimizeWindow, closeWindow]
+  );
+}
