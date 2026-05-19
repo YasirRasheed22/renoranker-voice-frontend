@@ -18,8 +18,8 @@ export default function DashboardLayout() {
   }, [token, navigate]);
 
   return (
-    <div className="flex h-screen overflow-hidden" style={{ background: "#F6F7F9" }}>
-      
+    <div className="flex h-screen overflow-hidden" style={{ background: "var(--bg-app)" }}>
+
       {/* ✅ SIDEBAR */}
       <Sidebar />
 
@@ -27,15 +27,15 @@ export default function DashboardLayout() {
       <div className="flex-1 flex flex-col overflow-hidden transition-all duration-300" style={{
         marginLeft:width
       }}>
-        
+
         {/* Header */}
-        
+
         <div className="sticky top-0 z-50">
           <Header />
           <NetworkStatusBar />
         </div>
 
-        <main className="flex-1 overflow-y-auto" style={{ background: "#F6F7F9" }}>
+        <main className="flex-1 overflow-y-auto" style={{ background: "var(--bg-app)" }}>
           <div className="p-3 pb-32">
             <Outlet />
             {/* <Toaster position="top-center"/> */}

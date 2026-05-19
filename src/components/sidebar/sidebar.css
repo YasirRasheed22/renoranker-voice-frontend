@@ -190,3 +190,75 @@
 
 /* ── Icon size ───────────────────────────────────────────────── */
 .icon { width: 17px; height: 17px; }
+
+/* ── Dark Mode ───────────────────────────────────────────────── */
+[data-theme="dark"] .myaio-sidebar {
+  background:      rgba(23, 23, 31, 0.92);
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 1px 0 0 rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="dark"] .sidebar-logo {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .logo-text {
+  color: #F0F0F5;
+}
+
+[data-theme="dark"] .sidebar-link,
+[data-theme="dark"] .myaio-navitem {
+  color: #A0A0B0;
+}
+
+[data-theme="dark"] .sidebar-link:hover,
+[data-theme="dark"] .myaio-navitem:hover {
+  background: rgba(124, 124, 240, 0.08);
+  color: #F0F0F5;
+}
+
+[data-theme="dark"] .sidebar-link.active,
+[data-theme="dark"] .myaio-navitem.active {
+  background: rgba(124, 124, 240, 0.14);
+  color: #7C7CF0;
+}
+
+[data-theme="dark"] .submenu-item,
+[data-theme="dark"] .myaio-subitem {
+  color: #A0A0B0;
+}
+
+[data-theme="dark"] .submenu-item:hover,
+[data-theme="dark"] .myaio-subitem:hover {
+  background: rgba(124, 124, 240, 0.07);
+  color: #F0F0F5;
+}
+
+[data-theme="dark"] .submenu-item.active,
+[data-theme="dark"] .myaio-subitem.active {
+  background: rgba(124, 124, 240, 0.12);
+  color: #7C7CF0;
+}
+
+[data-theme="dark"] .submenu-float {
+  background: #1E1E28;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="dark"] .sidebar-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .sidebar-link.logout {
+  color: #F87171;
+}
+
+[data-theme="dark"] .sidebar-link.logout:hover {
+  background: rgba(248, 113, 113, 0.10);
+  color: #F87171;
+}
+
+[data-theme="dark"] .sidebar-backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}

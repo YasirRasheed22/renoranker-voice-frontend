@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
-type Theme = "light" | "light";
+type Theme = "light" | "dark";
 
 interface ThemeContextType {
   theme: Theme;
@@ -13,25 +13,22 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
-    // 1. localStorage
     const saved = localStorage.getItem("theme") as Theme | null;
-    if (saved) return saved;
+    if (saved === "light" || saved === "dark") return saved;
 
-    // 2. system preference
     if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      return "light";
+      return "dark";
     }
     return "light";
   });
 
   useEffect(() => {
-    // Apply to html element
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === "light" ? "light" : "light"));
+    setTheme((prev) => (prev === "light" ? "dark" : "light"));
   };
 
   return (

@@ -51,12 +51,14 @@ export default function Header() {
   // ────────────────────────────────────────────────
   // Common header structure (margin + top bar)
   // ────────────────────────────────────────────────
+  const isDark = theme === "dark";
+
   const headerStyle: React.CSSProperties = {
     marginLeft: collapsed ? width - 80 : width - 270,
     position: "relative",
     height: 64,
-    borderBottom: "1px solid rgba(0,0,0,0.06)",
-    background: "rgba(255,255,255,0.88)",
+    borderBottom: isDark ? "1px solid rgba(255,255,255,0.07)" : "1px solid rgba(0,0,0,0.06)",
+    background: isDark ? "rgba(23,23,31,0.92)" : "rgba(255,255,255,0.88)",
     backdropFilter: "blur(24px) saturate(180%)",
     WebkitBackdropFilter: "blur(24px) saturate(180%)",
     display: "flex",
@@ -72,11 +74,11 @@ export default function Header() {
       aria-label="Toggle Sidebar"
       style={{
         width: 36, height: 36, borderRadius: 10,
-        border: "1px solid rgba(0,0,0,0.07)",
-        background: "#F6F7F9",
+        border: isDark ? "1px solid rgba(255,255,255,0.08)" : "1px solid rgba(0,0,0,0.07)",
+        background: isDark ? "#1E1E28" : "#F6F7F9",
         display: "flex", alignItems: "center", justifyContent: "center",
         cursor: "pointer", flexShrink: 0,
-        color: "#6B6B7B",
+        color: isDark ? "#A0A0B0" : "#6B6B7B",
         transition: "background 140ms ease",
       }}
     >
@@ -86,13 +88,36 @@ export default function Header() {
     </button>
   );
 
+  const themeToggleBtn = (
+    <button
+      onClick={toggleTheme}
+      aria-label="Toggle Theme"
+      title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+      style={{
+        width: 36, height: 36, borderRadius: 10,
+        border: isDark ? "1px solid rgba(255,255,255,0.08)" : "1px solid rgba(0,0,0,0.07)",
+        background: isDark ? "#1E1E28" : "#F6F7F9",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        cursor: "pointer", flexShrink: 0,
+        color: isDark ? "#FBBF24" : "#6B6B7B",
+        transition: "all 140ms ease",
+      }}
+    >
+      {isDark
+        ? <Sun style={{ width: 17, height: 17 }} />
+        : <Moon style={{ width: 17, height: 17 }} />}
+    </button>
+  );
+
   if (!canMakeCall || user?.role === "ADMIN") {
     return (
       <header style={headerStyle}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           {toggleBtn}
         </div>
-        <div />
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          {themeToggleBtn}
+        </div>
       </header>
     );
   }
@@ -118,10 +143,10 @@ export default function Header() {
             }}
           />
           <div>
-            <div style={{ fontSize: 13, fontWeight: 600, color: "#0D0D12", lineHeight: 1.2 }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: isDark ? "#F0F0F5" : "#0D0D12", lineHeight: 1.2 }}>
               {isAvailable ? "Ready for Calls" : isPaused ? "Paused" : "Offline"}
             </div>
-            <div style={{ fontSize: 11, color: "#9E9EAD" }}>
+            <div style={{ fontSize: 11, color: isDark ? "#68687A" : "#9E9EAD" }}>
               {isAvailable
                 ? "You’re live — customers can reach you"
                 : isPaused
@@ -167,6 +192,7 @@ export default function Header() {
             )}
           </button>
         )}
+        {themeToggleBtn}
       </div>
 
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
